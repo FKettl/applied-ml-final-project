@@ -1,0 +1,4 @@
+# Only specify what differs from experiments/base_configs/tokenization.yaml
+tokenization_type: "selfies"
+dataset: "lipo"
+split_type: "random"

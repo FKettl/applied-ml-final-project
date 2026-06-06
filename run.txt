@@ -1,0 +1,127 @@
+===============================================================================
+ COMPLETE EXPERIMENT RUN GUIDE  —  Molecular Property Prediction (APML final)
+ Qwen 2.5 7B SFT vs Random Forest  |  SMILES vs SELFIES  |  random + scaffold
+===============================================================================
+
+Run everything from the repo root:  appliedml/appliedml/
+Use "python3" if "python" is not found on your machine.
+
+The full study = 16 LLM experiments + classical baseline, across 2 split types:
+  - random split  (80/10/10)  -> in-distribution score
+  - scaffold split (~70/15/15) -> out-of-distribution / generalization score
+Every condition runs once per split. collect_results.py tags rows with split_type.
+
+-------------------------------------------------------------------------------
+ STEP 0 — Install dependencies (once per machine)
+-------------------------------------------------------------------------------
+pip install -r requirements.txt
+# Make sure these are present (they are required by the pipeline):
+pip install selfies rdkit
+# GPU training stack (on the lab cluster only):
+pip install torch transformers trl peft accelerate bitsandbytes flash-attn
+
+
+-------------------------------------------------------------------------------
+ STEP 1 — Prepare data  (CPU, ~1 min)
+   Downloads ESOL + LIPO, canonicalizes, dedups, drops non-SELFIES molecules,
+   creates random + scaffold CSV splits, and generates all SFT JSONL files.
+-------------------------------------------------------------------------------
+bash prepare_data.sh
+
+
+-------------------------------------------------------------------------------
+ STEP 2 — EDA + feature selection  (CPU, ~1 min)
+   Target distributions, feature/target + inter-feature correlations, the 6
+   selected descriptors, and the invalid-SELFIES count. Outputs to
+   scripts/eda_outputs/.
+-------------------------------------------------------------------------------
+python scripts/eda_and_feature_selection.py
+
+
+-------------------------------------------------------------------------------
+ STEP 3 — (cluster sanity check) verify the SFT config is accepted
+   Launches ONE fine-tune. If it gets past "--- SFT TRAINING ---" and reaches
+   the first logging step without an SFTConfig/argument error, the TRL version
+   accepts completion_only_loss + load_best_model_at_end. Ctrl-C after a few
+   steps; this is only a smoke test. (If it errors on an unknown arg, your TRL
+   is older — report the version.)
+-------------------------------------------------------------------------------
+python run_finetune.py --type sft --exp exp_5 --num-processes 1
+
+
+-------------------------------------------------------------------------------
+ STEP 4 — ARTICLE EXPERIMENT 1: Baselines  (no training)
+   (a) Classical ML (Random Forest) on BOTH splits            -> CPU
+   (b) Zero-shot Qwen, SMILES + SELFIES, ESOL + LIPO          -> 1 GPU
+       random:   exp_1..exp_4      scaffold: exp_9..exp_12
+   Then aggregates everything into results/all_results.csv.
+-------------------------------------------------------------------------------
+bash run_article1_baselines.sh --gpus 0
+# (omit --gpus to use all visible GPUs; classical part needs no GPU)
+
+
+-------------------------------------------------------------------------------
+ STEP 5 — ARTICLE EXPERIMENT 2: Fine-tuning  (SFT + LoRA)
+   Trains 8 models (4 random: exp_5..exp_8, 4 scaffold: exp_13..exp_16),
+   evaluates each on its test set, registers checkpoints, and re-aggregates.
+   ~5h per model on 4x 48GB GPUs  ->  budget ~40 GPU-hours total.
+-------------------------------------------------------------------------------
+bash run_article2_finetuning.sh --gpus 0,1,2,3
+# num_processes is auto-set to the number of GPUs you list.
+
+
+-------------------------------------------------------------------------------
+ STEP 6 — Final combined results
+   Both article scripts call this automatically, but you can re-run it any time
+   to rebuild the table (e.g. after a partial run).
+-------------------------------------------------------------------------------
+python scripts/collect_results.py
+# Output: results/all_results.csv  (columns include split_type, n_failed)
+# Per-experiment detail:
+#   experiments/<exp>/results/predictions.csv  (prompt, target, prediction,
+#                                                parse_ok, imputed_prediction)
+#   experiments/<exp>/results/metrics.json
+#   experiments/tracking.xlsx                  (one row per evaluated experiment)
+
+
+===============================================================================
+ KEY COMPARISONS to read off results/all_results.csv
+===============================================================================
+  Representation (zero-shot):  exp_1 vs exp_3 (ESOL),  exp_2 vs exp_4 (LIPO)
+  Representation (SFT):        exp_5 vs exp_7 (ESOL),  exp_6 vs exp_8 (LIPO)
+  Fine-tuning gain:            exp_1 vs exp_5, exp_2 vs exp_6, exp_3 vs exp_7, exp_4 vs exp_8
+  LLM vs classical:            any LLM exp vs classical_* rows
+  Random vs scaffold gap:      exp_1 vs exp_9, exp_5 vs exp_13, ... (same condition, both splits)
+
+
+===============================================================================
+ USEFUL VARIANTS / DEBUGGING (optional)
+===============================================================================
+# Run a single experiment's evaluation only:
+python experiments/run_experiment.py experiments/exp_1_esol_canonical_base/
+
+# Build one prompt and exit (no model load) — verify prompt formatting:
+python experiments/run_experiment.py experiments/exp_1_esol_canonical_base/ --dry-run
+
+# Evaluate on only N test molecules (fast debug):
+python experiments/run_experiment.py experiments/exp_1_esol_canonical_base/ --limit 20
+
+# Classical baseline for a single dataset / split:
+python scripts/classical_baseline.py --dataset esol --split_type scaffold
+
+# Regenerate JSONL for one combination:
+python data_preparation/dataset_to_finetune.py --dataset esol --tokenization selfies --split_type scaffold
+
+
+===============================================================================
+ NOTES
+===============================================================================
+ - prepare_data.sh is safe to re-run (skips already-downloaded raw files).
+ - Order matters: STEP 1 must run before STEPS 2/4/5.
+ - GPU budget tight? Run the scaffold SFT set (exp_13..16) in a second pass:
+       bash run_article2_finetuning.sh --gpus 0,1,2,3   # runs all 8;
+   to split the work, comment out the unwanted entries in the SFT_EXPS array
+   inside run_article2_finetuning.sh.
+ - Cluster env vars (HF_HOME, TMPDIR, PYTORCH_CUDA_ALLOC_CONF, ...) are listed
+   in CLAUDE.md and should be exported before STEP 5.
+===============================================================================

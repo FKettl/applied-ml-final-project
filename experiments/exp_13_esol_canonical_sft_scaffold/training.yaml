@@ -1,0 +1,8 @@
+model_id: "Qwen/Qwen2.5-7B-Instruct"
+method: "sft"
+checkpoint_path: null   # fill after training on cluster
+
+# Data paths for run_finetune.py (overrides finetune/base_config.yaml)
+data:
+  train: "dataset/sft_ready/esol_canonical_scaffold_train.jsonl"
+  val:   "dataset/sft_ready/esol_canonical_scaffold_val.jsonl"

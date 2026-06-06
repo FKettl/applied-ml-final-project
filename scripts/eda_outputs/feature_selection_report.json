@@ -1,0 +1,104 @@
+{
+  "esol": {
+    "dataset": "esol",
+    "statistics": {
+      "n_total": 1117,
+      "n_train": 893,
+      "n_val": 112,
+      "n_test": 112,
+      "target_mean": -3.0503,
+      "target_std": 2.0947,
+      "target_min": -11.6,
+      "target_max": 1.58
+    },
+    "n_invalid_smiles": 0,
+    "feature_selection": {
+      "threshold": 0.8,
+      "kept": [
+        "mol_wt",
+        "rings",
+        "aromatic_rings",
+        "fraction_csp3",
+        "rot_bonds",
+        "heteroatoms",
+        "hbd",
+        "tpsa"
+      ],
+      "dropped": [
+        {
+          "feature": "heavy_atoms",
+          "reason": "|r| = 0.922 with 'mol_wt' (threshold 0.8)",
+          "target_corr": 0.584
+        },
+        {
+          "feature": "hba",
+          "reason": "|r| = 0.898 with 'tpsa' (threshold 0.8)",
+          "target_corr": 0.045
+        }
+      ],
+      "feature_target_corr": {
+        "mol_wt": 0.641,
+        "heavy_atoms": 0.584,
+        "rings": 0.514,
+        "aromatic_rings": 0.479,
+        "fraction_csp3": 0.234,
+        "rot_bonds": 0.232,
+        "heteroatoms": 0.194,
+        "hbd": 0.19,
+        "tpsa": 0.114,
+        "hba": 0.045
+      }
+    }
+  },
+  "lipo": {
+    "dataset": "lipo",
+    "statistics": {
+      "n_total": 4200,
+      "n_train": 3360,
+      "n_val": 420,
+      "n_test": 420,
+      "target_mean": 2.1863,
+      "target_std": 1.203,
+      "target_min": -1.5,
+      "target_max": 4.5
+    },
+    "n_invalid_smiles": 0,
+    "feature_selection": {
+      "threshold": 0.8,
+      "kept": [
+        "aromatic_rings",
+        "rings",
+        "hbd",
+        "heavy_atoms",
+        "tpsa",
+        "fraction_csp3",
+        "hba",
+        "rot_bonds"
+      ],
+      "dropped": [
+        {
+          "feature": "mol_wt",
+          "reason": "|r| = 0.980 with 'heavy_atoms' (threshold 0.8)",
+          "target_corr": 0.166
+        },
+        {
+          "feature": "heteroatoms",
+          "reason": "|r| = 0.816 with 'tpsa' (threshold 0.8)",
+          "target_corr": 0.002
+        }
+      ],
+      "feature_target_corr": {
+        "aromatic_rings": 0.3,
+        "rings": 0.288,
+        "hbd": 0.202,
+        "heavy_atoms": 0.186,
+        "mol_wt": 0.166,
+        "tpsa": 0.149,
+        "fraction_csp3": 0.057,
+        "hba": 0.037,
+        "rot_bonds": 0.026,
+        "heteroatoms": 0.002
+      }
+    }
+  }
+}

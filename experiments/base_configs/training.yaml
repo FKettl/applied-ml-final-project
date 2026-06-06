@@ -1,0 +1,17 @@
+# training.yaml — model identity and inference config
+# Consumed by both run_experiment.py (inference) and run_finetune.py (training).
+
+model_id: "Qwen/Qwen2.5-7B-Instruct"
+method: "base"          # base | sft (used by run_experiment.py)
+checkpoint_path: null   # null = base weights; path = LoRA checkpoint dir on cluster
+
+lora:
+  r: 16
+  alpha: 32
+
+hyperparams:
+  epochs: 5
+  learning_rate: 2.0e-4
+  max_seq_length: 512   # SMILES are short; 512 covers 99%+ of dataset
+  max_new_tokens: 32    # predicting a single number
+  seed: 42

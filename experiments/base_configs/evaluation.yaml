@@ -1,0 +1,17 @@
+# evaluation.yaml — inference and scoring configuration
+data:
+  raw_test_path: "./dataset/raw/esol_random_test.csv"
+  smiles_col: "smiles"
+  target_col: "target"
+
+inference:
+  test_size: null       # null = use full test set; integer = subsample for debugging
+  seed: 42
+  batch_size: 8
+  max_new_tokens: 32
+  device: "cuda"
+
+metrics:
+  - rmse
+  - mae
+  - r2

@@ -1,0 +1,41 @@
+# base_config.yaml — defaults shared by all methods and model sizes
+# Override specific keys in finetune/sft/config.yaml
+# or experiments/exp_NNN/training.yaml
+
+models:
+  "1.5B": "Qwen/Qwen2.5-1.5B-Instruct"
+  "3B":   "Qwen/Qwen2.5-3B-Instruct"
+  "7B":   "Qwen/Qwen2.5-7B-Instruct"
+
+data:
+  train: "dataset/sft_ready/esol_canonical_random_train.jsonl"   # relative to repo root
+  val:   "dataset/sft_ready/esol_canonical_random_val.jsonl"
+
+experiment:
+  project_name: "MolPropPrediction_APML"
+  output_root:  "results"   # relative to repo root
+  seed: 42
+  max_seq_length: 512       # SMILES are short; covers all molecular inputs
+
+lora:
+  r: 16
+  lora_alpha: 32            # alpha = 2 * r
+  lora_dropout: 0.05
+  bias: "none"
+  task_type: "CAUSAL_LM"
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+
+training:
+  report_to: "wandb"
+  target_global_batch_size: 32
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 5
+  save_total_limit: 2
+  remove_unused_columns: false
+  optim: "adamw_torch_fused"
+
+hardware:
+  "1.5B": { per_device_train_batch_size: 2, per_device_eval_batch_size: 2 }
+  "3B":   { per_device_train_batch_size: 1, per_device_eval_batch_size: 1 }
+  "7B":   { per_device_train_batch_size: 2, per_device_eval_batch_size: 2 }

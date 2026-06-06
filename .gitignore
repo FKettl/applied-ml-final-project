@@ -1,0 +1,65 @@
+# ==============================================================================
+# Python
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env
+
+# ==============================================================================
+# Jupyter
+# ==============================================================================
+.ipynb_checkpoints/
+
+# ==============================================================================
+# Model weights and checkpoints (stored on the lab cluster, not committed)
+# ==============================================================================
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.h5
+*.msgpack
+output*/
+checkpoint-*/
+results/
+experiments-r16/
+experiments-r16-15epochs/
+
+# ==============================================================================
+# Datasets — CSVs and XLSX are tracked (all under 15MB).
+# Generated SFT JSONL files (dataset/sft_ready/) are also tracked.
+# ==============================================================================
+# Nothing excluded here — add specific large files if needed in the future.
+
+# ==============================================================================
+# Experiment results: large inference outputs (NOT configs or tracking.xlsx)
+# The experiments/ folder itself IS tracked — only the per-run large outputs are not.
+# ==============================================================================
+experiments/*/results/debug_output.csv
+experiments/*/results/*.log
+debug_*.csv
+debug_erros_*.csv
+
+# ==============================================================================
+# MLflow / W&B / other training trackers
+# ==============================================================================
+mlruns/
+wandb/
+mlartifacts/
+
+# ==============================================================================
+# OS and IDE artifacts
+# ==============================================================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.cursor/
+*.log
+*.png
+*.jpg
+*.pdf

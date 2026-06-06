@@ -1,0 +1,25 @@
+# SFT-specific defaults — merged on top of base_config.yaml
+# Override individual keys in experiments/exp_NNN/training.yaml
+
+training:
+  num_epochs: 5
+  learning_rate: 2.0e-4
+  lr_scheduler: "cosine"
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0
+  weight_decay: 0.01
+  eval_strategy: "epoch"
+  save_strategy: "epoch"
+  # Loss masking: the target is a ~7-char number while the prompt is long (instruction +
+  # SMILES + descriptors). Packing would compute the loss over the whole packed sequence
+  # (overwhelmingly prompt tokens) and is incompatible with prompt masking. We instead
+  # train in prompt-completion format with completion_only_loss, so the cross-entropy is
+  # computed ONLY on the assistant's number. This is the correct setup for
+  # regression-as-text and is far more sample-efficient on small sets (ESOL train n=894).
+  packing: false
+  completion_only_loss: true
+  load_best_model_at_end: true   # C7: keep the best-val-loss epoch, not the last one
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+  bf16_full_eval: true      # eval in bf16, no fp32 upcasting
+  dataloader_num_workers: 4 # overlap CPU data prep with GPU compute

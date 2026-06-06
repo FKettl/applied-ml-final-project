@@ -1,0 +1,4 @@
+# Only specify what differs from experiments/base_configs/tokenization.yaml
+tokenization_type: "canonical"
+dataset: "esol"
+split_type: "random"

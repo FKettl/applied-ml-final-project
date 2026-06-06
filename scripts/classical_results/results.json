@@ -1,0 +1,22 @@
+[
+  {
+    "dataset": "esol",
+    "split_type": "random",
+    "model": "random_forest",
+    "n_train": 1005,
+    "n_test": 112,
+    "rmse": 0.8802965056500183,
+    "mae": 0.6006439044784572,
+    "r2": 0.8362501175609487
+  },
+  {
+    "dataset": "esol",
+    "split_type": "scaffold",
+    "model": "random_forest",
+    "n_train": 949,
+    "n_test": 168,
+    "rmse": 1.2008442573667668,
+    "mae": 0.9485150928287983,
+    "r2": 0.6582749440002453
+  }
+]

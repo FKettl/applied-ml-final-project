@@ -1,0 +1,4 @@
+# tokenization.yaml — which molecule representation to use
+tokenization_type: "canonical"   # canonical | atom | selfies
+dataset: "esol"                  # esol | lipo
+split_type: "random"             # random | scaffold

@@ -1,0 +1,3 @@
+model_id: "Qwen/Qwen2.5-7B-Instruct"
+method: "base"          # zero-shot — base model, no fine-tuning
+checkpoint_path: null   # no checkpoint: base weights are used directly

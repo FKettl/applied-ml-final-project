@@ -1,0 +1,3 @@
+tokenization_type: "selfies"
+dataset: "lipo"
+split_type: "random"
