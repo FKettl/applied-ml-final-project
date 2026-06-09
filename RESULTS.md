@@ -1,6 +1,6 @@
 # Results and Analysis — SFT of a General-Purpose LLM for Molecular Property Prediction
 
-> Companion to `METHODOLOGY.md`. Reports the full experimental results and their interpretation.
+> Full experimental results and interpretation.
 > All 16 LLM conditions and the Random Forest baseline are scored on the **full test set**
 > (parse-failure imputation with the train-target mean); **0 parse failures occurred in any cell**,
 > so every metric is honest and directly comparable. Metrics: **RMSE** (primary), **MAE**
